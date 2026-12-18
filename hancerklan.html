@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[H132] 132. Hançer Filo Komutanlığı</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #131a22;
+      --panel-alt: #19222d;
+      --border: #263342;
+      --accent: #e09f3e;
+      --accent-soft: rgba(224, 159, 62, 0.14);
+      --text: #e6edf3;
+      --muted: #8b9bb0;
+      --green: #3fb950;
+      --blue: #58a6ff;
+      --red: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px;
+    }
+
+    /* Şifre Giriş Ekranı */
+    .lock-screen {
+      min-height: calc(100vh - 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .emblem-wrap {
+      width: 156px;
+      height: 156px;
+      margin: 4px auto 2px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 24px rgba(224, 159, 62, 0.18);
+      background: #14203b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emblem-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .emblem-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .lock-card h1 {
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .lock-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .error-msg {
+      color: var(--red);
+      font-size: 0.85rem;
+      min-height: 18px;
+      font-weight: 600;
+    }
+
+    .app-root {
+      display: none;
+    }
+
+    .app-root.active {
+      display: block;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #121922 0%, #1c2633 100%);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+
+    header h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.4px;
+      word-break: break-word;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .status-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .status-box span {
+      display: block;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 860px) {
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px;
+      }
+      header h1 {
+        font-size: 1.75rem;
+      }
+      .status-box {
+        text-align: right;
+      }
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .card, .full-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      max-width: 100%;
+    }
+
+    .card {
+      margin-bottom: 0;
+    }
+
+    .card h2, .full-card h2 {
+      font-size: 1rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 0.78rem;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 720px) {
+      .form-row {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+
+    input, select, button {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      max-width: 100%;
+    }
+
+    input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #0b0f14;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    /* Rozet Başarılı Ekleme Bildirimi */
+    .success-badge {
+      display: none;
+      background: rgba(63, 185, 80, 0.15);
+      border: 1px solid var(--green);
+      color: var(--green);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .success-badge.show {
+      display: block;
+    }
+
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .member-row {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .member-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .member-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      word-break: break-word;
+    }
+
+    .callsign-badge {
+      background: #10161d;
+      border: 1px solid var(--border);
+      color: var(--blue);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .member-info-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .info-chip {
+      background: #10161d;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      color: var(--text);
+    }
+
+    .info-chip span {
+      color: var(--muted);
+    }
+
+    .member-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(139, 155, 176, 0.2);
+    }
+
+    .member-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .member-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .btn-promote {
+      background: var(--green);
+      color: #0b0f14;
+    }
+
+    .btn-del {
+      background: var(--red);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      padding: 4px 11px;
+      line-height: 1.2;
+    }
+
+    .rank-group-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin: 12px 0 6px;
+    }
+
+    .rank-group-title:first-of-type {
+      margin-top: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rank-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 600;
+      font-size: 0.78rem;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+    }
+
+    .rank-top {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .role-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .role-list {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .role-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      border-radius: 8px;
+    }
+
+    .role-item strong {
+      display: block;
+      color: var(--blue);
+      font-size: 0.88rem;
+    }
+
+    .role-item span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .copy-box {
+      background: #080b0f;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      font-family: Consolas, monospace;
+      font-size: 0.82rem;
+      color: #c9d1d9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Şifre Ekranı -->
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card">
+      <div>
+        <div class="badge">[H132] • FİLO GİRİŞİ</div>
+      </div>
+
+      <div class="emblem-wrap">
+        <img
+          src="IMG_2238.jpeg"
+          alt="132. Hançerler Filo Amblemi"
+          class="emblem-img"
+          id="emblemImg"
+          onerror="showFallbackEmblem()"
+        />
+        <canvas id="emblemFallback" class="emblem-fallback" width="156" height="156"></canvas>
+      </div>
+
+      <h1>132. HANÇER FİLO</h1>
+      <p>Devam etmek için şifreyi gir ve Başla butonuna bas.</p>
+      <input
+        type="password"
+        id="passInput"
+        placeholder="Şifre"
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter') unlockApp()"
+      />
+      <div class="error-msg" id="passError"></div>
+      <button onclick="unlockApp()">Başla</button>
+    </div>
+  </div>
+
+  <!-- Ana Uygulama -->
+  <div class="app-root" id="appRoot">
+    <div class="container">
+      <header>
+        <div>
+          <div class="badge">[H132] • 3. ANA JET ÜSSÜ / KONYA</div>
+          <h1>132. HANÇER FİLO KOMUTANLIĞI</h1>
+          <p>Harekat 2 Askeri Havacılık Klanı • Taktik &amp; Hızlı Reaksiyon Filosu</p>
+        </div>
+        <div class="status-box">
+          <span>● FİLO DURUMU: AKTİF</span>
+          <div>Çağrı Kodu: <strong>HANÇER</strong></div>
+          <div>Platform: <strong>F-16 &amp; Taarruz Helikopteri</strong></div>
+        </div>
+      </header>
+
+      <!-- Aktif Kadro ve Yeni Üye Yönetimi -->
+      <div class="full-card">
+        <h2>
+          <span>Aktif Filo Kadrosu &amp; Yeni Pilot Atama</span>
+          <span class="count-pill" id="memberCount">Toplam: 2 Üye</span>
+        </h2>
+
+        <div class="form-row">
+          <input
+            type="text"
+            id="pilotName"
+            placeholder="Yeni üye adı (Örn: Ahmet)"
+            onkeydown="if(event.key==='Enter') addPilot()"
+          />
+          <select id="pilotCallsign">
+            <option value="Hançer 1-2">Hançer 1-2</option>
+            <option value="Hançer 1-3">Hançer 1-3</option>
+            <option value="Hançer 1-4">Hançer 1-4</option>
+            <option value="Hançer 2-2">Hançer 2-2</option>
+            <option value="Hançer 2-3">Hançer 2-3</option>
+            <option value="Hançer 2-4">Hançer 2-4</option>
+          </select>
+          <select id="pilotRank" title="Başlangıç Rütbesi"></select>
+          <select id="pilotPosition" title="Konum / Görev"></select>
+          <button onclick="addPilot()">+ Üye Ekle</button>
+        </div>
+
+        <div class="success-badge" id="successBadge">Rozet Başarılı ekleme olsun</div>
+
+        <div class="roster-list" id="rosterList"></div>
+      </div>
+
+      <!-- Rütbe ve Konum Kuralları -->
+      <div class="grid">
+        <div class="card">
+          <h2>Rütbe Hiyerarşisi</h2>
+
+          <div class="rank-group-title">Er / Öğrenci</div>
+          <table>
+            <tbody>
+              <tr>
+                <td><span class="rank-tag">Acemi Er (Öğrenci)</span></td>
+                <td>İlk giriş ve temel uyum kademesi</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rank-group-title">Astsubay Sınıfı</div>
+          <table>
+            <tbody>
+              <tr>
+                <td><span class="rank-tag">Astsubay Üstçavuş</span></td>
+                <td>Kıdemli astsubay görev kademesi</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag">Astsubay Kıdemli Üstçavuş</span></td>
+                <td>Üst düzey astsubay kademesi</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag">Astsubay Başçavuş</span></td>
+                <td>Başçavuş görev ve koordinasyon kademesi</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag">Astsubay Kıdemli Başçavuş</span></td>
+                <td>En kıdemli astsubay kademesi</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rank-group-title">Subay Sınıfı</div>
+          <table>
+            <tbody>
+              <tr>
+                <td><span class="rank-tag">Asteğmen</span></td>
+                <td>Aday subay başlangıç rütbesi</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag">Teğmen</span></td>
+                <td>Asil subay / pilot rütbesi</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag">Üsteğmen</span></td>
+                <td>Kıdemli subay / kol personeli</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag">Yüzbaşı</span></td>
+                <td>Kol lideri / operasyon sorumlusu</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag rank-top">Yarbay</span></td>
+                <td>Filo komutanı (İsmail)</td>
+              </tr>
+              <tr>
+                <td><span class="rank-tag rank-top">Albay</span></td>
+                <td>Üst komutan / filo kurucusu (Sen)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Görev / Konum Rolleri</h2>
+          <div class="role-list">
+            <div class="role-item">
+              <strong>Aday Pilot</strong>
+              <span>Uçuş eğitimine hazırlanan aday personel</span>
+            </div>
+            <div class="role-item">
+              <strong>Asil Üye (Pilot)</strong>
+              <span>Aktif kadroda uçuş görevine çıkan pilot</span>
+            </div>
+            <div class="role-item">
+              <strong>Kıdemli Pilot</strong>
+              <span>Tecrübeli uçuş ve kol personeli</span>
+            </div>
+            <div class="role-item">
+              <strong>Baş Pilot</strong>
+              <span>Ana uçuş standardı ve yönlendirme sorumlusu</span>
+            </div>
+            <div class="role-item">
+              <strong>Saha Komutanı</strong>
+              <span>Harekât sahası saha sevk ve idaresi</span>
+            </div>
+            <div class="role-item">
+              <strong>Filo Komutanı</strong>
+              <span>Filo operasyon yönetimi (Yarbay İsmail)</span>
+            </div>
+            <div class="role-item">
+              <strong>Üst Komutanı</strong>
+              <span>Filo üst komuta ve nihai karar mercii (Albay)</span>
+            </div>
+            <div class="role-item">
+              <strong>Teknisyen Üye</strong>
+              <span>Bakım, hazırlık ve teknik destek üyesi</span>
+            </div>
+            <div class="role-item">
+              <strong>Teknik Amir</strong>
+              <span>Teknik ekip ve bakım süreçlerinin sorumlusu</span>
+            </div>
+            <div class="role-item">
+              <strong>Harekât Adayı</strong>
+              <span>Harekât kadrosuna hazırlanan aday</span>
+            </div>
+            <div class="role-item">
+              <strong>Harekât Personeli</strong>
+              <span>Harekât planlama ve icra personeli</span>
+            </div>
+            <div class="role-item">
+              <strong>Harekât Komutanı</strong>
+              <span>Harekât sevk, brifing ve görev komutanı</span>
+            </div>
+            <div class="role-item">
+              <strong>Nizamiye Personeli</strong>
+              <span>Giriş düzeni, nizamiye ve güvenlik görevlisi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hızlı Duyuru Metni Kopyalama -->
+      <div class="full-card">
+        <h2>Oyun / Discord İçin Güncel Kadro Metni</h2>
+        <button onclick="copySummary()">Güncel Kadroyu Panoya Kopyala</button>
+        <div class="copy-box" id="summaryText"></div>
+      </div>
+
+      <footer>
+        [H132] 132. Hançer Filo Komutanlığı • Harekat 2 Özel Filo Arayüzü
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const ACCESS_PASS = "HancerUs13242";
+
+    const ranks = [
+      "Acemi Er (Öğrenci)",
+      "Astsubay Üstçavuş",
+      "Astsubay Kıdemli Üstçavuş",
+      "Astsubay Başçavuş",
+      "Astsubay Kıdemli Başçavuş",
+      "Asteğmen",
+      "Teğmen",
+      "Üsteğmen",
+      "Yüzbaşı",
+      "Yarbay",
+      "Albay"
+    ];
+
+    const positions = [
+      "Aday Pilot",
+      "Asil Üye (Pilot)",
+      "Kıdemli Pilot",
+      "Baş Pilot",
+      "Saha Komutanı",
+      "Filo Komutanı",
+      "Üst Komutanı",
+      "Teknisyen Üye",
+      "Teknik Amir",
+      "Harekât Adayı",
+      "Harekât Personeli",
+      "Harekât Komutanı",
+      "Nizamiye Personeli"
+    ];
+
+    const fixedMembers = [
+      {
+        id: "fixed-sen",
+        name: "Sen",
+        callsign: "Hançer 1-1",
+        rankIndex: 10,
+        position: "Üst Komutanı",
+        locked: true
+      },
+      {
+        id: "fixed-ismail",
+        name: "İsmail",
+        callsign: "Hançer 2-1",
+        rankIndex: 9,
+        position: "Filo Komutanı",
+        locked: true
+      }
+    ];
+
+    let addedMembers = JSON.parse(localStorage.getItem("h132_added_v1")) || [];
+    let badgeTimer = null;
+
+    function showFallbackEmblem() {
+      const img = document.getElementById("emblemImg");
+      const canvas = document.getElementById("emblemFallback");
+      if (!img || !canvas) return;
+      img.style.display = "none";
+      canvas.style.display = "block";
+      const ctx = canvas.getContext("2d");
+      const cx = 78, cy = 78, r = 74;
+
+      ctx.clearRect(0, 0, 156, 156);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#14213d";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#f2c94c";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+      ctx.fillStyle = "#f2c94c";
+      ctx.fill();
+
+      ctx.fillStyle = "#f2c94c";
+      ctx.font = "bold 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("132", cx, 26);
+
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("HANÇERLER", cx, 143);
+
+      ctx.fillStyle = "#dce3ec";
+      ctx.strokeStyle = "#14213d";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, 38);
+      ctx.lineTo(cx + 8, 96);
+      ctx.lineTo(cx, 118);
+      ctx.lineTo(cx - 8, 96);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx, 66);
+      ctx.quadraticCurveTo(cx + 28, 46, cx + 42, 58);
+      ctx.quadraticCurveTo(cx + 24, 70, cx, 74);
+      ctx.moveTo(cx, 66);
+      ctx.quadraticCurveTo(cx - 28, 46, cx - 42, 58);
+      ctx.quadraticCurveTo(cx - 24, 70, cx, 74);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function populateSelects() {
+      const rankSel = document.getElementById("pilotRank");
+      const posSel = document.getElementById("pilotPosition");
+
+      rankSel.innerHTML = ranks
+        .map((r, idx) => `<option value="${idx}" ${idx === 0 ? "selected" : ""}>Rütbe: ${r}</option>`)
+        .join("");
+
+      posSel.innerHTML = positions
+        .map((p, idx) => `<option value="${p}" ${idx === 0 ? "selected" : ""}>Konum: ${p}</option>`)
+        .join("");
+    }
+
+    function unlockApp() {
+      const input = document.getElementById("passInput");
+      const err = document.getElementById("passError");
+      if (input.value === ACCESS_PASS) {
+        err.innerText = "";
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("appRoot").classList.add("active");
+        renderRoster();
+      } else {
+        err.innerText = "Hatalı şifre. Tekrar dene.";
+      }
+    }
+
+    function showSuccessBadge() {
+      const el = document.getElementById("successBadge");
+      el.innerText = "Rozet Başarılı ekleme olsun";
+      el.classList.add("show");
+      clearTimeout(badgeTimer);
+      badgeTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 3000);
+    }
+
+    function saveAdded() {
+      localStorage.setItem("h132_added_v1", JSON.stringify(addedMembers));
+    }
+
+    function getAllRoster() {
+      return [...fixedMembers, ...addedMembers];
+    }
+
+    function updateSummary() {
+      const all = getAllRoster();
+      const lines = all.map(
+        (m) => `• [H132] ${m.name} — Rütbe: ${ranks[m.rankIndex]} | Konum: ${m.position} (${m.callsign})`
+      );
+
+      document.getElementById("summaryText").innerText =
+        `[H132] 132. HANÇER FİLO | AKTİF KADRO (${all.length} Üye)\n` +
+        lines.join("\n");
+    }
+
+    function renderRoster() {
+      const all = getAllRoster();
+      const list = document.getElementById("rosterList");
+      list.innerHTML = "";
+
+      all.forEach((member, fullIdx) => {
+        const rankName = ranks[member.rankIndex];
+        const isTop = member.rankIndex >= 9;
+        const addedIdx = fullIdx - fixedMembers.length;
+
+        const positionControl = member.locked
+          ? `<span class="info-chip"><span>Konum:</span> <strong>${member.position}</strong></span>`
+          : `<select onchange="changePosition(${addedIdx}, this.value)">
+              ${positions
+                .map(
+                  (pos) =>
+                    `<option value="${pos}" ${pos === member.position ? "selected" : ""}>${pos}</option>`
+                )
+                .join("")}
+            </select>`;
+
+        const actionControls = member.locked
+          ? `<span style="color: var(--muted); font-size: 0.8rem;">Sabit Komuta</span>`
+          : `<button class="btn-small btn-promote" onclick="promotePilot(${addedIdx})">+ Terfi</button>
+             <button class="btn-del" onclick="removePilot(${addedIdx})" title="Üyeyi Sil">-</button>`;
+
+        list.innerHTML += `
+          <div class="member-row">
+            <div class="member-top">
+              <div class="member-name">[H132] ${member.name}</div>
+              <span class="callsign-badge">${member.callsign}</span>
+            </div>
+            <div class="member-info-strip">
+              <span class="info-chip"><span>İsim:</span> <strong>${member.name}</strong></span>
+              <span class="info-chip"><span>Rütbe:</span> <strong class="${isTop ? "rank-top" : ""}">${rankName}</strong></span>
+              <span class="info-chip"><span>Konum:</span> <strong>${member.position}</strong></span>
+            </div>
+            <div class="member-bottom">
+              <div class="member-controls">
+                ${positionControl}
+              </div>
+              <div class="member-actions">
+                ${actionControls}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("memberCount").innerText = `Toplam: ${all.length} Üye`;
+      saveAdded();
+      updateSummary();
+    }
+
+    function addPilot() {
+      const nameInput = document.getElementById("pilotName");
+      const callsignSelect = document.getElementById("pilotCallsign");
+      const rankSelect = document.getElementById("pilotRank");
+      const posSelect = document.getElementById("pilotPosition");
+
+      const name = nameInput.value.trim();
+      if (!name) {
+        alert("Lütfen üye adını yaz.");
+        return;
+      }
+
+      addedMembers.push({
+        id: "m-" + Date.now(),
+        name,
+        callsign: callsignSelect.value,
+        rankIndex: Number(rankSelect.value),
+        position: posSelect.value,
+        locked: false
+      });
+
+      nameInput.value = "";
+      renderRoster();
+      showSuccessBadge();
+    }
+
+    function promotePilot(addedIdx) {
+      if (addedMembers[addedIdx].rankIndex < 8) {
+        addedMembers[addedIdx].rankIndex++;
+        renderRoster();
+      } else {
+        alert("Bu üye en yüksek terfi kademesine (Yüzbaşı) ulaştı.");
+      }
+    }
+
+    function changePosition(addedIdx, newPos) {
+      addedMembers[addedIdx].position = newPos;
+      renderRoster();
+    }
+
+    function removePilot(addedIdx) {
+      addedMembers.splice(addedIdx, 1);
+      renderRoster();
+    }
+
+    function copySummary() {
+      const text = document.getElementById("summaryText").innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("Güncel filo kadrosu panoya kopyalandı!");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      document.body.removeChild(area);
+      alert("Güncel filo kadrosu panoya kopyalandı!");
+    }
+
+    populateSelects();
+  </script>
+</body>
+</html>
